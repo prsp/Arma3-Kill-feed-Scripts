@@ -417,11 +417,12 @@ if (_displayGlobal) then
 
         if (_forEachIndex < (count _freshEntries - 1)) then
         {
-            _stackText = _stackText + format
-            [
-                "<br/><br/><t size='%1'> </t>",
-                _feedSpacing
-            ];
+            _stackText = _stackText +
+                format
+                [
+                    "<br/><t size='%1' shadow='0'> </t>",
+                    _feedSpacing
+                ];
         };
     } forEach _freshEntries;
 
