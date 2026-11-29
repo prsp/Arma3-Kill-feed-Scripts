@@ -286,94 +286,43 @@ private _displayGlobal =
 if (_displayGlobal) then
 {
     private _headline = "";
+    private _headlineColor = _killerSideColor;
     private _subline = "";
 
     switch (_killType) do
     {
         case "teamkill":
         {
-            _headline = format
-            [
-                "<t size='%1' shadow='1' color='%2'>%3</t>" +
-                "<t size='%1' shadow='1' color='%4'>  TEAMKILL  </t>" +
-                "<t size='%1' shadow='1' color='%5'>%6</t>",
-                _feedTextSize,
-                _killerSideColor,
-                _killer,
-                _teamkillColor,
-                _victimSideColor,
-                _victim
-            ];
-
+            _headline = format ["%1  TEAMKILL  %2", _killer, _victim];
+            _headlineColor = _teamkillColor;
             _subline = "Friendly fire";
         };
 
         case "suicide":
         {
-            _headline = format
-            [
-                "<t size='%1' shadow='1' color='%2'>%3</t>" +
-                "<t size='%1' shadow='1' color='%4'>  SUICIDE</t>",
-                _feedTextSize,
-                _killerSideColor,
-                _killer,
-                _teamkillColor
-            ];
-
+            _headline = format ["%1  SUICIDE", _killer];
+            _headlineColor = _killerSideColor;
             _subline = "";
         };
 
         case "headshot":
         {
-            _headline = format
-            [
-                "<t size='%1' shadow='1' color='%2'>%3</t>" +
-                "<t size='%1' shadow='1' color='%4'>  Killed  </t>" +
-                "<t size='%1' shadow='1' color='%5'>%6</t>",
-                _feedTextSize,
-                _killerSideColor,
-                _killer,
-                _neutralColor,
-                _victimSideColor,
-                _victim
-            ];
-
+            _headline = format ["%1  Killed  %2", _killer, _victim];
+            _headlineColor = _killerSideColor;
             _subline = "HEADSHOT";
         };
 
         case "vehicle":
         {
-            _headline = format
-            [
-                "<t size='%1' shadow='1' color='%2'>%3</t>" +
-                "<t size='%1' shadow='1' color='%4'>  Killed  </t>" +
-                "<t size='%1' shadow='1' color='%5'>%6</t>",
-                _feedTextSize,
-                _killerSideColor,
-                _killer,
-                _neutralColor,
-                _victimSideColor,
-                _victim
-            ];
-
+            _headline = format ["%1  Killed  %2", _killer, _victim];
+            _headlineColor = _killerSideColor;
             _subline = "VEHICLE KILL";
         };
 
         default
         {
-            _headline = format
-            [
-                "<t size='%1' shadow='1' color='%2'>%3</t>" +
-                "<t size='%1' shadow='1' color='%4'>  Killed  </t>" +
-                "<t size='%1' shadow='1' color='%5'>%6</t>",
-                _feedTextSize,
-                _killerSideColor,
-                _killer,
-                _neutralColor,
-                _victimSideColor,
-                _victim
-            ];
-
+            _headline = format ["%1  Killed  %2", _killer, _victim];
+            _headlineColor = _killerSideColor;
             _subline = "";
         };
     };
@@ -448,7 +397,9 @@ if (_displayGlobal) then
     private _entry =
         format
         [
-            "%1<br/>%2",
+            "<t size='%1' align='left' shadow='1' color='%2'>%3</t><br/>%4",
+            _feedTextSize,
+            _headlineColor,
             _headline,
             _details
         ];
