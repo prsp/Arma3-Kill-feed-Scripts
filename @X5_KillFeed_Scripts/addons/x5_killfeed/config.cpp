@@ -27,7 +27,7 @@ class CfgX5KillFeed
     showVehicleKill = 1;
 
     maxFeedEntries = 5;
-    feedDuration = 4;
+    feedDuration = 4.5;
     killerMessageDuration = 2.5;
     victimMessageDuration = 5;
     fadeInTime = 0.15;
@@ -36,14 +36,14 @@ class CfgX5KillFeed
     feedY = 0.01;
     feedTextSize = 0.80;
     feedSubTextSize = 0.62;
-    feedWeaponSize = 1.80;
-    feedSpacing = 0.35;
+    feedWeaponSize = 1.35;
+    feedSpacing = 0.18;
 
-    personalTextSize = 1.35;
-    personalSubTextSize = 1.05;
-    personalWeaponSize = 3.00;
-    personalKillerY = 0.80;
-    personalVictimY = 0.50;
+    personalTextSize = 1.15;
+    personalSubTextSize = 0.88;
+    personalWeaponSize = 2.20;
+    personalKillerY = 0.72;
+    personalVictimY = 0.46;
 
     killerColor = "#7CFF7C";
     victimColor = "#FF7777";
