@@ -1,127 +1,416 @@
 /*
-    X5 KillFeed Scripts
+    X5 KillFeed Scripts v1.1.0
     Client KillFeed Display
 
     Original system:
     superogira / catgg
 
-    Converted and renamed:
+    Converted and expanded:
     X5
 */
 
-params
-[
-    "_killData"
-];
+params ["_killData"];
 
-private _killer     = _killData select 0;
-private _victim     = _killData select 1;
-private _killWeapon = _killData select 2;
-private _distance   = _killData select 3;
-private _pic        = _killData select 4;
+private _killer = _killData param [0, "Unknown"];
+private _victim = _killData param [1, "Unknown"];
+private _killWeapon = _killData param [2, "Unknown"];
+private _distance = _killData param [3, 0];
+private _pic = _killData param [4, ""];
+private _killerNetId = _killData param [5, ""];
+private _victimNetId = _killData param [6, ""];
+private _killType = _killData param [7, "normal"];
 
-private _weaponNameColor = "#FFCC00";
-private _distanceColor   = "#FFCC00";
-private _killerColor     = "#00FF00";
-private _victimColor     = "#FF0000";
+private _cfg = configFile >> "CfgX5KillFeed";
 
-if ((name player) isEqualTo _killer) then
+if (getNumber (_cfg >> "enabled") == 0) exitWith {};
+
+private _showGlobalFeed = getNumber (_cfg >> "showGlobalFeed") > 0;
+private _showPersonal = getNumber (_cfg >> "showPersonalMessages") > 0;
+private _showWeaponIcon = getNumber (_cfg >> "showWeaponIcon") > 0;
+private _showDistance = getNumber (_cfg >> "showDistance") > 0;
+private _showHeadshot = getNumber (_cfg >> "showHeadshot") > 0;
+private _showTeamkill = getNumber (_cfg >> "showTeamkill") > 0;
+private _showSuicide = getNumber (_cfg >> "showSuicide") > 0;
+private _showVehicleKill = getNumber (_cfg >> "showVehicleKill") > 0;
+
+private _maxEntries = getNumber (_cfg >> "maxFeedEntries");
+private _feedDuration = getNumber (_cfg >> "feedDuration");
+private _killerDuration = getNumber (_cfg >> "killerMessageDuration");
+private _victimDuration = getNumber (_cfg >> "victimMessageDuration");
+private _fadeIn = getNumber (_cfg >> "fadeInTime");
+
+private _feedX = getNumber (_cfg >> "feedX");
+private _feedY = getNumber (_cfg >> "feedY");
+private _feedTextSize = getNumber (_cfg >> "feedTextSize");
+private _feedSubTextSize = getNumber (_cfg >> "feedSubTextSize");
+private _feedWeaponSize = getNumber (_cfg >> "feedWeaponSize");
+private _feedSpacing = getNumber (_cfg >> "feedSpacing");
+
+private _personalTextSize = getNumber (_cfg >> "personalTextSize");
+private _personalSubTextSize = getNumber (_cfg >> "personalSubTextSize");
+private _personalWeaponSize = getNumber (_cfg >> "personalWeaponSize");
+private _personalKillerY = getNumber (_cfg >> "personalKillerY");
+private _personalVictimY = getNumber (_cfg >> "personalVictimY");
+
+private _killerColor = getText (_cfg >> "killerColor");
+private _victimColor = getText (_cfg >> "victimColor");
+private _weaponColor = getText (_cfg >> "weaponColor");
+private _distanceColor = getText (_cfg >> "distanceColor");
+private _teamkillColor = getText (_cfg >> "teamkillColor");
+private _headshotColor = getText (_cfg >> "headshotColor");
+private _neutralColor = getText (_cfg >> "neutralColor");
+
+private _isKiller =
+    _killerNetId != ""
+    &&
+    {netId player isEqualTo _killerNetId};
+
+private _isVictim =
+    _victimNetId != ""
+    &&
+    {netId player isEqualTo _victimNetId};
+
+/*
+    Personal message.
+*/
+if (_showPersonal && {_isKiller || _isVictim}) then
 {
-    private _popup = format
-    [
-        "
-        <t size='1.5' shadow='1' color='%2' shadowColor='#000000'>You</t>
-        <t size='1.2' shadow='1' color='#FFFFFF' shadowColor='#000000'>killed</t>
-        <t size='1.5' shadow='1' color='%3' shadowColor='#000000'>%1</t><br/>
+    private _popup = "";
 
-        <t size='1.2' shadow='1' color='#FFFFFF' shadowColor='#000000'>(</t>
-        <t size='1.2' shadow='1' color='#FFCC00' shadowColor='#000000'>%4</t>
-        <t size='1.2' shadow='1' color='#FFFFFF' shadowColor='#000000'>M)</t>
-        ",
-        _victim,
-        _killerColor,
-        _victimColor,
-        _distance
-    ];
+    if (_isKiller) then
+    {
+        switch (_killType) do
+        {
+            case "teamkill":
+            {
+                if (_showTeamkill) then
+                {
+                    _popup = format
+                    [
+                        "<t size='%2' shadow='1' color='%3' shadowColor='#000000'>TEAMKILL</t><br/>" +
+                        "<t size='%4' shadow='1' color='%5' shadowColor='#000000'>%1</t><br/>" +
+                        "<t size='%6' shadow='1' color='%7' shadowColor='#000000'>%8</t>",
+                        _victim,
+                        _personalTextSize,
+                        _teamkillColor,
+                        _personalSubTextSize,
+                        _victimColor,
+                        _personalSubTextSize,
+                        _distanceColor,
+                        if (_showDistance) then {format ["%1 m", _distance]} else {""}
+                    ];
+                };
+            };
 
-    [
-        _popup,
-        0,
-        0.8,
-        2,
-        0,
-        0,
-        7017
-    ] spawn BIS_fnc_dynamicText;
+            case "suicide":
+            {
+                if (_showSuicide) then
+                {
+                    _popup = format
+                    [
+                        "<t size='%1' shadow='1' color='%2' shadowColor='#000000'>SUICIDE</t>",
+                        _personalTextSize,
+                        _teamkillColor
+                    ];
+                };
+            };
+
+            default
+            {
+                private _headline = if (_killType == "headshot" && _showHeadshot) then {"HEADSHOT"} else {"You"};
+
+                _popup = format
+                [
+                    "<t size='%2' shadow='1' color='%3' shadowColor='#000000'>%1</t>" +
+                    "<t size='%4' shadow='1' color='%5' shadowColor='#000000'> killed </t>" +
+                    "<t size='%2' shadow='1' color='%6' shadowColor='#000000'>%7</t><br/>" +
+                    "<t size='%8' shadow='1' color='%9' shadowColor='#000000'>%10</t>",
+                    _headline,
+                    _personalTextSize,
+                    if (_killType == "headshot" && _showHeadshot) then {_headshotColor} else {_killerColor},
+                    _personalSubTextSize,
+                    _neutralColor,
+                    _victimColor,
+                    _victim,
+                    _personalSubTextSize,
+                    _distanceColor,
+                    if (_showDistance) then {format ["%1 m", _distance]} else {""}
+                ];
+            };
+        };
+
+        if (_popup != "") then
+        {
+            [
+                _popup,
+                -1,
+                _personalKillerY,
+                _killerDuration,
+                _fadeIn,
+                0,
+                7017
+            ] spawn BIS_fnc_dynamicText;
+        };
+    };
+
+    if (_isVictim && {!_isKiller}) then
+    {
+        switch (_killType) do
+        {
+            case "teamkill":
+            {
+                if (_showTeamkill) then
+                {
+                    _popup = format
+                    [
+                        "<t size='%1' shadow='1' color='%2' shadowColor='#000000'>TEAMKILLED</t><br/>" +
+                        "<t size='%3' shadow='1' color='%4' shadowColor='#000000'>%5</t>",
+                        _personalTextSize,
+                        _teamkillColor,
+                        _personalSubTextSize,
+                        _killerColor,
+                        _killer
+                    ];
+                };
+            };
+
+            case "suicide":
+            {
+                _popup = "";
+            };
+
+            default
+            {
+                _popup = format
+                [
+                    "<t size='%2' shadow='1' color='%3' shadowColor='#000000'>%1</t>" +
+                    "<t size='%4' shadow='1' color='%5' shadowColor='#000000'> killed </t>" +
+                    "<t size='%2' shadow='1' color='%6' shadowColor='#000000'>You</t><br/>" +
+                    "<t size='%7' shadow='1' color='%8' shadowColor='#000000'>%9</t>",
+                    _killer,
+                    _personalTextSize,
+                    _killerColor,
+                    _personalSubTextSize,
+                    _neutralColor,
+                    _victimColor,
+                    _personalSubTextSize,
+                    _distanceColor,
+                    if (_showDistance) then {format ["%1 m", _distance]} else {""}
+                ];
+
+                if (_showWeaponIcon && {_pic != ""}) then
+                {
+                    _popup = _popup +
+                    format
+                    [
+                        "<br/><img size='%1' shadow='1' image='%2'/>",
+                        _personalWeaponSize,
+                        _pic
+                    ];
+                };
+            };
+        };
+
+        if (_popup != "") then
+        {
+            [
+                _popup,
+                -1,
+                _personalVictimY,
+                _victimDuration,
+                _fadeIn,
+                0,
+                7018
+            ] spawn BIS_fnc_dynamicText;
+        };
+    };
 };
 
-if ((name player) isEqualTo _victim) then
+/*
+    Global feed.
+*/
+private _displayGlobal =
+    _showGlobalFeed
+    &&
+    !(_killType == "headshot" && {!_showHeadshot})
+    &&
+    !(_killType == "teamkill" && {!_showTeamkill})
+    &&
+    !(_killType == "suicide" && {!_showSuicide})
+    &&
+    !(_killType == "vehicle" && {!_showVehicleKill});
+
+if (_displayGlobal) then
 {
-    private _popup = format
+    private _headline = "";
+    private _headlineColor = _killerColor;
+    private _subline = "";
+
+    switch (_killType) do
+    {
+        case "teamkill":
+        {
+            _headline = format ["%1  TEAMKILL  %2", _killer, _victim];
+            _headlineColor = _teamkillColor;
+            _subline = "Friendly fire";
+        };
+
+        case "suicide":
+        {
+            _headline = format ["%1  SUICIDE", _killer];
+            _headlineColor = _teamkillColor;
+            _subline = "";
+        };
+
+        case "headshot":
+        {
+            _headline = format ["%1  Killed  %2", _killer, _victim];
+            _headlineColor = _headshotColor;
+            _subline = "HEADSHOT";
+        };
+
+        case "vehicle":
+        {
+            _headline = format ["%1  Killed  %2", _killer, _victim];
+            _headlineColor = _killerColor;
+            _subline = "VEHICLE KILL";
+        };
+
+        default
+        {
+            _headline = format ["%1  Killed  %2", _killer, _victim];
+            _headlineColor = _killerColor;
+            _subline = "";
+        };
+    };
+
+    private _details = "";
+
+    if (_subline != "") then
+    {
+        _details = format
+        [
+            "<t size='%1' align='left' shadow='1' color='%2'>%3</t>",
+            _feedSubTextSize,
+            if (_killType == "headshot") then {_headshotColor} else {_teamkillColor},
+            _subline
+        ];
+    };
+
+    if (_killType != "suicide") then
+    {
+        private _weaponLine = "";
+
+        if (_killWeapon != "") then
+        {
+            _weaponLine =
+                format
+                [
+                    "<t size='%1' align='left' shadow='1'>With: </t>" +
+                    "<t size='%2' align='left' shadow='1' color='%3'>%4</t>",
+                    _feedSubTextSize,
+                    _feedSubTextSize + 0.05,
+                    _weaponColor,
+                    _killWeapon
+                ];
+        };
+
+        private _distanceLine = "";
+
+        if (_showDistance) then
+        {
+            _distanceLine =
+                format
+                [
+                    "<t size='%1' align='left' shadow='1'>  -  Distance: </t>" +
+                    "<t size='%2' align='left' shadow='1' color='%3'>%4 m</t>",
+                    _feedSubTextSize,
+                    _feedSubTextSize + 0.05,
+                    _distanceColor,
+                    _distance
+                ];
+        };
+
+        _details = _details +
+        format
+        [
+            "%1%2",
+            if (_details != "") then {"<br/>"} else {""},
+            _weaponLine + _distanceLine
+        ];
+    };
+
+    if (_showWeaponIcon && {_pic != ""} && {_killType != "suicide"}) then
+    {
+        _details = _details +
+        format
+        [
+            "<br/><img size='%1' align='left' shadow='1' image='%2'/>",
+            _feedWeaponSize,
+            _pic
+        ];
+    };
+
+    private _entry =
+        format
+        [
+            "<t size='%1' align='left' shadow='1' color='%2'>%3</t><br/>%4",
+            _feedTextSize,
+            _headlineColor,
+            _headline,
+            _details
+        ];
+
+    private _entries =
+        uiNamespace getVariable ["X5_killFeedEntries", []];
+
+    private _freshEntries = [];
+
+    {
+        if
+        (
+            (diag_tickTime - (_x select 1)) < _feedDuration
+        ) then
+        {
+            _freshEntries pushBack _x;
+        };
+    } forEach _entries;
+
+    _freshEntries pushBack [_entry, diag_tickTime];
+
+    while {count _freshEntries > _maxEntries} do
+    {
+        _freshEntries deleteAt 0;
+    };
+
+    uiNamespace setVariable
     [
-        "
-        <t size='1.5' shadow='1' color='%2' shadowColor='#000000'>%1</t>
-        <t size='1.2' shadow='1' color='#FFFFFF' shadowColor='#000000'>killed</t>
-        <t size='1.5' shadow='1' color='%3' shadowColor='#000000'>You</t><br/>
-
-        <t size='1.2' shadow='1' color='#FFFFFF' shadowColor='#000000'>(</t>
-        <t size='1.2' shadow='1' color='#FFCC00' shadowColor='#000000'>%4</t>
-        <t size='1.2' shadow='1' color='#FFFFFF' shadowColor='#000000'>M)</t><br/>
-
-        <img size='5' shadow='1' image='%5'/>
-        ",
-        _killer,
-        _killerColor,
-        _victimColor,
-        _distance,
-        _pic
+        "X5_killFeedEntries",
+        _freshEntries
     ];
 
+    private _stackText = "";
+
+    {
+        _stackText = _stackText + (_x select 0);
+
+        if (_forEachIndex < (count _freshEntries - 1)) then
+        {
+            _stackText = _stackText + format
+            [
+                "<br/><br/><t size='%1'> </t>",
+                _feedSpacing
+            ];
+        };
+    } forEach _freshEntries;
+
     [
-        _popup,
+        _stackText,
+        [safeZoneX + _feedX * safeZoneW, 3.0],
+        [safeZoneY + _feedY * safeZoneH, 0.5],
+        _feedDuration,
+        _fadeIn,
         0,
-        0.5,
-        7,
-        0,
-        0,
-        7017
+        7002
     ] spawn BIS_fnc_dynamicText;
 };
-
-private _killFeedTopLeft = format
-[
-    "
-    <t size='0.8' align='left' shadow='1' color='%6'>%1</t>
-    <t size='0.6' align='left' shadow='1'>  Killed  </t>
-    <t size='0.8' align='left' shadow='1' color='%7'>%2</t><br/>
-
-    <t size='0.6' align='left' shadow='1'> With: </t>
-    <t size='0.7' align='left' shadow='1' color='%8'>%3</t>
-
-    <t size='0.6' align='left' shadow='1'> - Distance: </t>
-    <t size='0.7' align='left' shadow='1' color='%9'>%4</t>
-
-    <t size='0.6' align='left' shadow='1'> m</t><br/>
-
-    <img size='2.5' align='left' shadow='1' image='%5'/>
-    ",
-    _killer,
-    _victim,
-    _killWeapon,
-    _distance,
-    _pic,
-    _killerColor,
-    _victimColor,
-    _weaponNameColor,
-    _distanceColor
-];
-
-[
-    _killFeedTopLeft,
-    [safeZoneX + 0.43 * safeZoneW, 3.0],
-    [safeZoneY + 0.01 * safeZoneH, 0.5],
-    3,
-    0.2,
-    0,
-    7002
-] spawn BIS_fnc_dynamicText;
