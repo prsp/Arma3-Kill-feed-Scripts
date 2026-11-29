@@ -1,0 +1,14 @@
+name = "X5 KillFeed Scripts";
+author = "X5";
+logo = "logo.paa";
+logoOver = "logo_over.paa";
+logoSmall = "logo_small.paa";
+tooltip = "X5 KillFeed Scripts";
+tooltipOwned = "X5 KillFeed Scripts";
+picture = "data\\overview.paa";
+overview = "X5 KillFeed Scripts adds a lightweight, standalone kill feed for Arma 3.\n\nFaction-aware kill notifications for NATO, CSAT, Civilian and Independent forces, with weapon icons, distance, headshot, teamkill, suicide and vehicle-kill detection.\n\nDesigned to work without CBA and with minimal mission-side setup.";
+actionName = "GitHub";
+action = "https://github.com/prsp/Arma3-Kill-feed-Scripts";
+hideName = 0;
+hidePicture = 0;
+dlcColor[] = {0.20, 0.55, 0.90, 1};
