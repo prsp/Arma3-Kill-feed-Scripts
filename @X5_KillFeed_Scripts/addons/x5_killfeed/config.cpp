@@ -35,9 +35,9 @@ class CfgX5KillFeed
 
     feedX = 0.43;
     feedY = 0.01;
-    feedTextSize = 0.80;
-    feedSubTextSize = 0.62;
-    feedWeaponSize = 1.35;
+    feedTextSize = 0.65;
+    feedSubTextSize = 0.52;
+    feedWeaponSize = 1.15;
     feedSpacing = 0.18;
 
     personalTextSize = 1.15;
