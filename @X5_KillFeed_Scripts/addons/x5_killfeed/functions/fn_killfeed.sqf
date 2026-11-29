@@ -117,38 +117,45 @@ if (_showPersonal && {_isKiller || _isVictim}) then
 
             default
             {
-                private _headline = "You";
-                private _headlineExtra = "";
+                private _statusLine = "";
 
                 if (_killType == "headshot" && _showHeadshot) then
                 {
-                    _headlineExtra =
+                    _statusLine =
                         format
                         [
-                            "<t size='%1' shadow='1' color='%2' shadowColor='#000000'> HEADSHOT</t>",
+                            "<t size='%1' shadow='1' color='%2' shadowColor='#000000'>HEADSHOT</t>",
                             _personalSubTextSize,
                             _headshotColor
                         ];
                 };
 
+                if (_showDistance) then
+                {
+                    _statusLine = _statusLine +
+                        format
+                        [
+                            "%1<t size='%2' shadow='1' color='%3' shadowColor='#000000'>%4 m</t>",
+                            if (_statusLine != "") then {"  •  "} else {""},
+                            _personalSubTextSize,
+                            _distanceColor,
+                            _distance
+                        ];
+                };
+
                 _popup = format
                 [
-                    "<t size='%2' shadow='1' color='%3' shadowColor='#000000'>%1</t>" +
-                    "%4" +
-                    "<t size='%5' shadow='1' color='%6' shadowColor='#000000'> killed </t>" +
-                    "<t size='%2' shadow='1' color='%7' shadowColor='#000000'>%8</t><br/>" +
-                    "<t size='%9' shadow='1' color='%10' shadowColor='#000000'>%11</t>",
-                    _headline,
+                    "<t size='%2' shadow='1' color='%3' shadowColor='#000000'>You</t>" +
+                    "<t size='%4' shadow='1' color='%5' shadowColor='#000000'> killed </t>" +
+                    "<t size='%2' shadow='1' color='%6' shadowColor='#000000'>%7</t>" +
+                    "%8",
                     _personalTextSize,
                     _killerColor,
-                    _headlineExtra,
                     _personalSubTextSize,
                     _neutralColor,
                     _victimColor,
                     _victim,
-                    _personalSubTextSize,
-                    _distanceColor,
-                    if (_showDistance) then {format ["%1 m", _distance]} else {""}
+                    if (_statusLine != "") then {format ["<br/>%1", _statusLine]} else {""}
                 ];
             };
         };
