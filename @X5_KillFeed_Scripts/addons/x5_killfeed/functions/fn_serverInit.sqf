@@ -413,6 +413,30 @@ addMissionEventHandler
             };
         };
 
+        private _killerSide = "UNKNOWN";
+        private _victimSide = "UNKNOWN";
+
+        if (!_isSuicide) then
+        {
+            if (!isNull _actor) then
+            {
+                _killerSide = toUpper (str (side group _actor));
+            };
+
+            if (!isNull _victim) then
+            {
+                _victimSide = toUpper (str (side group _victim));
+            };
+        }
+        else
+        {
+            if (!isNull _victim) then
+            {
+                _victimSide = toUpper (str (side group _victim));
+                _killerSide = _victimSide;
+            };
+        };
+
         private _killFeed =
         [
             _killerName,
@@ -422,7 +446,9 @@ addMissionEventHandler
             _weaponPicture,
             if (isPlayer _actor) then {netId _actor} else {""},
             if (isPlayer _victim) then {netId _victim} else {""},
-            _killType
+            _killType,
+            _killerSide,
+            _victimSide
         ];
 
         [_killFeed] remoteExec
