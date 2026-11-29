@@ -28,9 +28,10 @@ class CfgX5KillFeed
 
     maxFeedEntries = 5;
     feedDuration = 4.5;
-    killerMessageDuration = 2.5;
-    victimMessageDuration = 5;
-    fadeInTime = 0.15;
+    killerMessageDuration = 2.2;
+    victimMessageDuration = 4.0;
+    fadeInTime = 0.12;
+    fadeOutTime = 0.35;
 
     feedX = 0.43;
     feedY = 0.01;
@@ -42,8 +43,8 @@ class CfgX5KillFeed
     personalTextSize = 1.15;
     personalSubTextSize = 0.88;
     personalWeaponSize = 2.20;
-    personalKillerY = 0.72;
-    personalVictimY = 0.46;
+    personalKillerY = 0.55;
+    personalVictimY = 0.55;
 
     killerColor = "#7CFF7C";
     victimColor = "#FF7777";
