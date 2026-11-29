@@ -38,6 +38,7 @@ private _feedDuration = getNumber (_cfg >> "feedDuration");
 private _killerDuration = getNumber (_cfg >> "killerMessageDuration");
 private _victimDuration = getNumber (_cfg >> "victimMessageDuration");
 private _fadeIn = getNumber (_cfg >> "fadeInTime");
+private _fadeOut = getNumber (_cfg >> "fadeOutTime");
 
 private _feedX = getNumber (_cfg >> "feedX");
 private _feedY = getNumber (_cfg >> "feedY");
@@ -155,7 +156,7 @@ if (_showPersonal && {_isKiller || _isVictim}) then
                 _personalKillerY,
                 _killerDuration,
                 _fadeIn,
-                0,
+                _fadeOut,
                 7017
             ] spawn BIS_fnc_dynamicText;
         };
@@ -223,7 +224,7 @@ if (_showPersonal && {_isKiller || _isVictim}) then
                 _personalVictimY,
                 _victimDuration,
                 _fadeIn,
-                0,
+                _fadeOut,
                 7018
             ] spawn BIS_fnc_dynamicText;
         };
