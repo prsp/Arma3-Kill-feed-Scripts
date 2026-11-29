@@ -130,18 +130,8 @@ if (_showPersonal && {_isKiller || _isVictim}) then
                         ];
                 };
 
-                if (_showDistance) then
-                {
-                    _statusLine = _statusLine +
-                        format
-                        [
-                            "%1<t size='%2' shadow='1' color='%3' shadowColor='#000000'>%4 m</t>",
-                            if (_statusLine != "") then {"  •  "} else {""},
-                            _personalSubTextSize,
-                            _distanceColor,
-                            _distance
-                        ];
-                };
+                // Distance is intentionally omitted from the personal notification.
+                // It is already shown in the global kill feed.
 
                 _popup = format
                 [
@@ -206,17 +196,13 @@ if (_showPersonal && {_isKiller || _isVictim}) then
                 [
                     "<t size='%2' shadow='1' color='%3' shadowColor='#000000'>%1</t>" +
                     "<t size='%4' shadow='1' color='%5' shadowColor='#000000'> killed </t>" +
-                    "<t size='%2' shadow='1' color='%6' shadowColor='#000000'>You</t><br/>" +
-                    "<t size='%7' shadow='1' color='%8' shadowColor='#000000'>%9</t>",
+                    "<t size='%2' shadow='1' color='%6' shadowColor='#000000'>You</t>",
                     _killer,
                     _personalTextSize,
                     _killerColor,
                     _personalSubTextSize,
                     _neutralColor,
-                    _victimColor,
-                    _personalSubTextSize,
-                    _distanceColor,
-                    if (_showDistance) then {format ["%1 m", _distance]} else {""}
+                    _victimColor
                 ];
 
                 if (_showWeaponIcon && {_pic != ""}) then
