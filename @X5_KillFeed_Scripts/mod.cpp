@@ -1,7 +1,7 @@
 name = "X5 KillFeed Scripts";
 author = "X5";
 logo = "logo.paa";
-logoOver = "logo_over.paa";
+logoOver = "logoOver.paa";
 logoSmall = "logo_small.paa";
 tooltip = "X5 KillFeed Scripts";
 tooltipOwned = "X5 KillFeed Scripts";
