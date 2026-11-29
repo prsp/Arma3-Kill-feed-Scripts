@@ -117,17 +117,31 @@ if (_showPersonal && {_isKiller || _isVictim}) then
 
             default
             {
-                private _headline = if (_killType == "headshot" && _showHeadshot) then {"HEADSHOT"} else {"You"};
+                private _headline = "You";
+                private _headlineExtra = "";
+
+                if (_killType == "headshot" && _showHeadshot) then
+                {
+                    _headlineExtra =
+                        format
+                        [
+                            "<t size='%1' shadow='1' color='%2' shadowColor='#000000'> HEADSHOT</t>",
+                            _personalSubTextSize,
+                            _headshotColor
+                        ];
+                };
 
                 _popup = format
                 [
                     "<t size='%2' shadow='1' color='%3' shadowColor='#000000'>%1</t>" +
-                    "<t size='%4' shadow='1' color='%5' shadowColor='#000000'> killed </t>" +
-                    "<t size='%2' shadow='1' color='%6' shadowColor='#000000'>%7</t><br/>" +
-                    "<t size='%8' shadow='1' color='%9' shadowColor='#000000'>%10</t>",
+                    "%4" +
+                    "<t size='%5' shadow='1' color='%6' shadowColor='#000000'> killed </t>" +
+                    "<t size='%2' shadow='1' color='%7' shadowColor='#000000'>%8</t><br/>" +
+                    "<t size='%9' shadow='1' color='%10' shadowColor='#000000'>%11</t>",
                     _headline,
                     _personalTextSize,
-                    if (_killType == "headshot" && _showHeadshot) then {_headshotColor} else {_killerColor},
+                    _killerColor,
+                    _headlineExtra,
                     _personalSubTextSize,
                     _neutralColor,
                     _victimColor,
