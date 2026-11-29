@@ -1,0 +1,13 @@
+allowFunctionsLog = 0;
+
+respawnDialog = 0;
+respawnOnStart = 0;
+aikills = 0;
+
+author = "XFiRE ARMY"; 
+onLoadName = "KillFeed Scripts";
+
+class CfgFunctions
+{
+	#include "killfeed\cfgfunctions.hpp"
+};
