@@ -352,9 +352,9 @@ if (_displayGlobal) then
             _headline = format
             [
                 "<t size='%1' align='left' shadow='1'>" +
-                "<t color='%2'>%3</t>" +
-                "<t color='%4'>  Killed  </t>" +
-                "<t color='%5'>%6</t>" +
+                "<t align='left' color='%2'>%3</t>" +
+                "<t align='left' color='%4'>  Killed  </t>" +
+                "<t align='left' color='%5'>%6</t>" +
                 "</t>",
                 _feedTextSize,
                 _killerSideColor,
