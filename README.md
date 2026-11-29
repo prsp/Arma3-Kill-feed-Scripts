@@ -14,7 +14,13 @@ Standalone Arma 3 kill-feed addon, converted from the original mission-script im
 @X5_KillFeed_Scripts/
 ├── README.txt
 └── addons/
-    └── x5_killfeed.pbo
+    ├── x5_killfeed.pbo
+    └── x5_killfeed/                 # editable source
+        ├── config.cpp
+        ├── cfgfunctions.hpp
+        └── functions/
+            ├── fn_killfeed.sqf
+            └── fn_serverInit.sqf
 ```
 
 ## Functions
@@ -31,7 +37,7 @@ Standalone Arma 3 kill-feed addon, converted from the original mission-script im
 
 ## Credits
 
-Based on the original Arma 3 Kill Feed Scripts by superogira / catgg. Original attribution is retained in the source files.
+Based on the original Arma 3 Kill Feed Scripts by superogira / catgg. Original attribution is retained in the script source.
 
 ## Version
 
