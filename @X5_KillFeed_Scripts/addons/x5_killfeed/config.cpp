@@ -46,8 +46,17 @@ class CfgX5KillFeed
     personalKillerY = 0.55;
     personalVictimY = 0.55;
 
+    // Legacy fallback colors
     killerColor = "#7CFF7C";
     victimColor = "#FF7777";
+
+    // Faction colors
+    westColor = "#4DA6FF";
+    eastColor = "#FF4D4D";
+    civilianColor = "#B86BFF";
+    independentColor = "#66CC66";
+    unknownSideColor = "#FFFFFF";
+
     weaponColor = "#FFCC66";
     distanceColor = "#FFCC66";
     teamkillColor = "#FF5555";
