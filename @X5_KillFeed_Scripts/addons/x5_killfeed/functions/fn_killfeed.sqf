@@ -135,13 +135,10 @@ if (_showPersonal && {_isKiller || _isVictim}) then
 
                 _popup = format
                 [
-                    "<t size='%1' shadow='1' color='%2' shadowColor='#000000'>You</t>" +
-                    "<t size='%3' shadow='1' color='%4' shadowColor='#000000'> killed </t>" +
-                    "<t size='%1' shadow='1' color='%5' shadowColor='#000000'>%6</t>" +
-                    "%7",
+                    "<t size='%1' shadow='1' color='%2' shadowColor='#000000'>You killed </t>" +
+                    "<t size='%1' shadow='1' color='%3' shadowColor='#000000'>%4</t>" +
+                    "%5",
                     _personalTextSize,
-                    _killerColor,
-                    _personalSubTextSize,
                     _neutralColor,
                     _victimColor,
                     _victim,
